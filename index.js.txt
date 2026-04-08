@@ -1,0 +1,69 @@
+const mineflayer = require("mineflayer");
+
+function createBot() {
+  const bot = mineflayer.createBot({
+    host: "funnysv.aternos.me",
+    port: 61133,
+    username: "Online_br_",
+    version: "1.20.1", // change if needed
+  });
+
+  const password = process.env.PASSWORD;
+
+  let messageInterval;
+  let jumpInterval;
+
+  bot.on("login", () => {
+    console.log("✅ Bot logged in");
+  });
+
+  bot.on("spawn", () => {
+    console.log("✅ Bot spawned");
+
+    // clear old intervals (important for reconnect)
+    clearInterval(messageInterval);
+    clearInterval(jumpInterval);
+
+    // auto message every 10 min
+    messageInterval = setInterval(() => {
+      bot.chat("Create By ZI_XUZ");
+    }, 600000);
+
+    // anti AFK jump
+    jumpInterval = setInterval(() => {
+      bot.setControlState("jump", true);
+      setTimeout(() => bot.setControlState("jump", false), 500);
+    }, 30000);
+  });
+
+  // detect register/login prompts
+  bot.on("message", (msg) => {
+    const text = msg.toString();
+
+    if (text.includes("/register")) {
+      bot.chat(`/register ${password} ${password}`);
+      console.log("📝 Registering...");
+    }
+
+    if (text.includes("/login")) {
+      bot.chat(`/login ${password}`);
+      console.log("🔐 Logging in...");
+    }
+  });
+
+  // reconnect system
+  bot.on("end", () => {
+    console.log("❌ Disconnected. Reconnecting in 30s...");
+    setTimeout(createBot, 30000);
+  });
+
+  bot.on("kicked", (reason) => {
+    console.log("⚠️ Kicked:", reason);
+  });
+
+  bot.on("error", (err) => {
+    console.log("❗ Error:", err.message);
+  });
+}
+
+createBot();
